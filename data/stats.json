@@ -1,9 +1,9 @@
 {
  "user": "samirhusayn28-dev",
  "created_at": "2025-10-12T11:25:51Z",
- "followers": 1,
+ "followers": 3,
  "following": 1,
- "public_repos": 20,
+ "public_repos": 21,
  "stars": 7,
  "forks": 0,
  "langs": {
@@ -21,6 +21,15 @@
   "Objective-C": 38
  },
  "repos": [
+  {
+   "name": "Traffic-Route-Simulator",
+   "description": null,
+   "language": null,
+   "stargazers_count": 0,
+   "forks_count": 0,
+   "pushed_at": "2026-12-02T18:33:59Z",
+   "html_url": "https://github.com/samirhusayn28-dev/Traffic-Route-Simulator"
+  },
   {
    "name": "Desktop_Pet",
    "description": null,
