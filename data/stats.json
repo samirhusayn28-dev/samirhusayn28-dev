@@ -3,7 +3,7 @@
  "created_at": "2025-10-12T11:25:51Z",
  "followers": 3,
  "following": 1,
- "public_repos": 21,
+ "public_repos": 22,
  "stars": 7,
  "forks": 0,
  "langs": {
@@ -27,8 +27,17 @@
    "language": null,
    "stargazers_count": 0,
    "forks_count": 0,
-   "pushed_at": "2026-12-04T17:35:20Z",
+   "pushed_at": "2026-12-07T17:33:12Z",
    "html_url": "https://github.com/samirhusayn28-dev/Traffic-Route-Simulator"
+  },
+  {
+   "name": "library-requirements",
+   "description": null,
+   "language": null,
+   "stargazers_count": 0,
+   "forks_count": 0,
+   "pushed_at": "2026-12-07T07:59:58Z",
+   "html_url": "https://github.com/samirhusayn28-dev/library-requirements"
   },
   {
    "name": "Desktop_Pet",
