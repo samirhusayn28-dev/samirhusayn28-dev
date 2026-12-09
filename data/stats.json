@@ -13,21 +13,23 @@
   "Dart": 523863,
   "CSS": 126743,
   "HTML": 59845,
+  "C++": 29770,
   "Kotlin": 27043,
   "Shell": 19846,
   "Swift": 16202,
   "PowerShell": 6647,
   "NSIS": 2703,
+  "C": 131,
   "Objective-C": 38
  },
  "repos": [
   {
    "name": "Traffic-Route-Simulator",
    "description": null,
-   "language": null,
+   "language": "C++",
    "stargazers_count": 0,
    "forks_count": 0,
-   "pushed_at": "2026-12-08T03:55:27Z",
+   "pushed_at": "2026-12-09T17:45:41Z",
    "html_url": "https://github.com/samirhusayn28-dev/Traffic-Route-Simulator"
   },
   {
