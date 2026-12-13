@@ -1,66 +1,120 @@
 <div align="center">
 
-<img src="./banner.svg" width="860" alt="boot sequence" />
+# 👋 Hi, I'm Samir Husayn
 
-<br><br>
+### Software Engineering Student · Full-stack & Mobile Developer · UI/UX Enthusiast
 
-<a href="https://portfolio-samirhusayns-projects.vercel.app/"><img src="https://img.shields.io/badge/Portfolio-Live-58A6FF?style=flat-square&logo=vercel&logoColor=white" alt="Portfolio"/></a>
-<a href="https://github.com/samirhusayn28-dev?tab=followers"><img src="https://img.shields.io/github/followers/samirhusayn28-dev?style=flat-square&color=58A6FF&labelColor=161b22&label=followers" alt="Followers"/></a>
+<p>
+  I design and build useful digital products—from polished interfaces to practical
+  Android and web applications.
+</p>
 
-<br><br>
+<a href="https://portfolio-samirhusayns-projects.vercel.app/">
+  <img src="https://img.shields.io/badge/Portfolio-Live-58A6FF?style=for-the-badge&logo=vercel&logoColor=white" alt="Portfolio" />
+</a>
+<a href="https://github.com/samirhusayn28-dev">
+  <img src="https://img.shields.io/badge/GitHub-samirhusayn28--dev-161B22?style=for-the-badge&logo=github&logoColor=white" alt="GitHub" />
+</a>
+<a href="mailto:sameerhussainsoomro22@gmail.com">
+  <img src="https://img.shields.io/badge/Email-Contact-D14836?style=for-the-badge&logo=gmail&logoColor=white" alt="Email" />
+</a>
 
-<h3><code>samirhusayn28-dev@github ~ $ whoami</code></h3>
-<table>
-  <tr>
-    <td valign="top"><img src="./portrait-ascii.svg" width="370" alt="ascii portrait" /></td>
-    <td valign="top"><img src="./info-card.svg" width="490" alt="info card" /></td>
-  </tr>
-</table>
+</div>
+
+---
+
+## `whoami`
+
+I'm **Samir Husayn**, a software engineering student who enjoys the complete product-building loop: understanding a problem, shaping the experience, writing the code, and polishing the details.
+
+- 🔭 Currently building **web, mobile, and developer-focused projects**
+- 🎨 Interested in **clean interfaces, motion, accessibility, and great UX**
+- 📱 Exploring **Android development with Kotlin and Jetpack Compose**
+- 🌱 Continuously learning about **full-stack architecture, performance, and AI**
+- ⚡ I believe the best software is both **useful and enjoyable to use**
+
+## Featured Projects
+
+### [QuickPill](./)
+
+An Android floating overlay inspired by modern camera-cutout interfaces. QuickPill surfaces active media controls and recent messages without making users leave their current app.
+
+**Highlights**
+
+- 🎵 Media controls with album art, playback actions, and seeking
+- 💬 Notification previews with inline quick replies
+- 📍 Configurable position, size, and live preview
+- ⚙️ Kotlin, Jetpack Compose, Material 3, DataStore, and Android services
+
+### [Developer Portfolio](./developer-portfolio)
+
+A visual portfolio built to showcase my work, experience, skills, and approach to product design.
+
+**Stack:** Next.js · React · TypeScript · Tailwind CSS · GSAP
+
+<div align="center">
+
+<a href="https://portfolio-samirhusayns-projects.vercel.app/">
+  <img src="https://img.shields.io/badge/Visit%20my%20portfolio-58A6FF?style=flat-square&logo=vercel&logoColor=white" alt="Visit portfolio" />
+</a>
+
+</div>
+
+## Tech Stack
+
+<div align="center">
+
+<img src="https://skillicons.dev/icons?i=ts,js,python,java,kotlin,react,nextjs,androidstudio,tailwind,nodejs,firebase,git&perline=6" alt="Technology stack" />
+
+</div>
+
+## What I Work With
+
+| Area | Tools |
+| --- | --- |
+| **Web** | React, Next.js, TypeScript, JavaScript, HTML, CSS |
+| **Mobile** | Android, Kotlin, Jetpack Compose, React Native |
+| **Backend & Data** | Node.js, Firebase, REST APIs |
+| **Design & Motion** | Responsive UI, accessibility, GSAP, interaction design |
+| **Workflow** | Git, GitHub, npm, Android Studio, VS Code |
+
+## GitHub Activity
+
+<div align="center">
+
+<img src="https://github-readme-stats.vercel.app/api?username=samirhusayn28-dev&show_icons=true&hide_border=true&bg_color=0D1117&title_color=58A6FF&text_color=C9D1D9&icon_color=58A6FF&rank_icon=github" height="170" alt="GitHub statistics" />
+<img src="https://github-readme-stats.vercel.app/api/top-langs/?username=samirhusayn28-dev&layout=compact&hide_border=true&bg_color=0D1117&title_color=58A6FF&text_color=C9D1D9" height="170" alt="Top languages" />
 
 <br>
 
-<h3><code>samirhusayn28-dev@github ~ $ ./contributions.sh</code></h3>
-<img src="./contrib-heatmap.svg" width="860" alt="contribution heatmap" />
+<img src="https://github-readme-streak-stats.herokuapp.com/?user=samirhusayn28-dev&hide_border=true&background=0D1117&ring=58A6FF&fire=FF7B72&currStreakLabel=58A6FF&sideLabels=C9D1D9&dates=8B949E" alt="GitHub contribution streak" />
+
+</div>
+
+## Let's Connect
+
+<div align="center">
+
+<a href="https://portfolio-samirhusayns-projects.vercel.app/">Portfolio</a>
+&nbsp; · &nbsp;
+<a href="https://linkedin.com/in/sameer-hussain-122304374">LinkedIn</a>
+&nbsp; · &nbsp;
+<a href="https://leetcode.com/samirhusayn28-dev">LeetCode</a>
+&nbsp; · &nbsp;
+<a href="https://dev.to/samirhusayn28dev">Dev.to</a>
+&nbsp; · &nbsp;
+<a href="https://medium.com/@Sameerhussainsoomro">Medium</a>
+&nbsp; · &nbsp;
+<a href="https://kaggle.com/sameerhussainsoomro">Kaggle</a>
 
 <br><br>
 
-<h3><code>samirhusayn28-dev@github ~ $ systemctl status samir.target</code></h3>
-<img src="./status.svg" width="860" alt="current status" />
+<a href="mailto:sameerhussainsoomro22@gmail.com">
+  <img src="https://img.shields.io/badge/Let's%20build%20something%20great-D14836?style=for-the-badge&logo=gmail&logoColor=white" alt="Contact me" />
+</a>
 
 <br><br>
 
-<h3><code>samirhusayn28-dev@github ~ $ tree ~/stack</code></h3>
-<img src="./skills.svg" width="860" alt="tech stack" />
-
-<br><br>
-
-<h3><code>samirhusayn28-dev@github ~ $ ./stats.sh</code></h3>
-<table>
-  <tr>
-    <td valign="top"><img src="./stats-card.svg" width="425" alt="github stats" /></td>
-    <td valign="top"><img src="./langs.svg" width="425" alt="top languages" /></td>
-  </tr>
-</table>
-
-<br>
-
-<h3><code>samirhusayn28-dev@github ~ $ ls ~/projects</code></h3>
-<img src="./projects.svg" width="860" alt="projects" />
-
-<br><br>
-
-<h3><code>samirhusayn28-dev@github ~ $ ./connect.sh</code></h3>
-
-[![Portfolio](https://img.shields.io/badge/Portfolio-%23000000.svg?style=for-the-badge&logo=vercel&logoColor=white)](https://portfolio-samirhusayns-projects.vercel.app/)
-[![LinkedIn](https://img.shields.io/badge/LinkedIn-%230077B5.svg?style=for-the-badge&logo=linkedin&logoColor=white)](https://linkedin.com/in/sameer-hussain-122304374)
-[![Gmail](https://img.shields.io/badge/Gmail-D14836?style=for-the-badge&logo=gmail&logoColor=white)](mailto:sameerhussainsoomro22@gmail.com)
-[![LeetCode](https://img.shields.io/badge/LeetCode-FFA116?style=for-the-badge&logo=LeetCode&logoColor=black)](https://leetcode.com/samirhusayn28-dev)
-[![Dev.to](https://img.shields.io/badge/dev.to-0A0A0A?style=for-the-badge&logo=devdotto&logoColor=white)](https://dev.to/samirhusayn28dev)
-[![Medium](https://img.shields.io/badge/Medium-12100E?style=for-the-badge&logo=medium&logoColor=white)](https://medium.com/@Sameerhussainsoomro)
-[![Kaggle](https://img.shields.io/badge/Kaggle-20BEFF?style=for-the-badge&logo=Kaggle&logoColor=white)](https://kaggle.com/sameerhussainsoomro)
-
-<br>
-
-<code>samirhusayn28-dev@github ~ $ exit 0</code>
+<sub>Thanks for stopping by — feel free to explore my repositories.</sub>
 
 </div>
