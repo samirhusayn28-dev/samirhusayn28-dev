@@ -24,6 +24,15 @@
  },
  "repos": [
   {
+   "name": "Desktop_Pet",
+   "description": null,
+   "language": "JavaScript",
+   "stargazers_count": 0,
+   "forks_count": 0,
+   "pushed_at": "2026-12-14T19:18:35Z",
+   "html_url": "https://github.com/samirhusayn28-dev/Desktop_Pet"
+  },
+  {
    "name": "Traffic-Route-Simulator",
    "description": null,
    "language": "C++",
@@ -40,15 +49,6 @@
    "forks_count": 0,
    "pushed_at": "2026-12-07T07:59:58Z",
    "html_url": "https://github.com/samirhusayn28-dev/library-requirements"
-  },
-  {
-   "name": "Desktop_Pet",
-   "description": null,
-   "language": "JavaScript",
-   "stargazers_count": 0,
-   "forks_count": 0,
-   "pushed_at": "2026-11-24T11:51:23Z",
-   "html_url": "https://github.com/samirhusayn28-dev/Desktop_Pet"
   },
   {
    "name": "AppStation",
