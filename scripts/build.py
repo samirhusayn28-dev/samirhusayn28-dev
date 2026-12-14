@@ -26,16 +26,24 @@ def fetch():
         days = [{"date": str(d + datetime.timedelta(i)), "contributionCount": max(0, int(random.gauss(2, 3)))} for i in range(371)]
         now = datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None)
         def rp(n, desc, lang, ago, st): return dict(name=n, url=f"https://github.com/{LOGIN}/{n}", description=desc, stargazerCount=st,
+            defaultBranchRef={"target": {"history": {"nodes": [{"abbreviatedOid": "%07x" % random.randrange(16**7), "messageHeadline": random.choice(["feat: add voice commands", "fix: blink threshold drift", "refactor: split camera module", "chore: update deps", "feat: dark mode"]), "committedDate": (now - datetime.timedelta(days=ago)).isoformat() + "Z"}]}}},
             pushedAt=(now - datetime.timedelta(days=ago)).isoformat() + "Z", primaryLanguage={"name": lang},
             languages={"edges": [{"size": 9000, "node": {"name": lang}}, {"size": 2500, "node": {"name": "CSS"}}]})
         repos = [rp("eyespeaks", "Hands-free computer control", "Python", 2, 4), rp("campusmind", "AI study companion", "TypeScript", 5, 2),
                  rp("desktop-pet", "Electron pet", "JavaScript", 9, 1), rp("news-app", "News aggregator", "TypeScript", 14, 0),
                  rp("chess-web", "Next.js chess", "TypeScript", 20, 3), rp("clinic-site", "Clinic website", "TypeScript", 31, 0)]
         return dict(followers=12, total=sum(x["contributionCount"] for x in days), days=days, repos=repos, nrepos=22)
-    u = gql('{user(login:"%s"){followers{totalCount} repositories(ownerAffiliations:OWNER,privacy:PUBLIC,isFork:false,first:100,orderBy:{field:PUSHED_AT,direction:DESC}){totalCount nodes{name url description stargazerCount pushedAt primaryLanguage{name} languages(first:6,orderBy:{field:SIZE,direction:DESC}){edges{size node{name}}}}} contributionsCollection{contributionCalendar{totalContributions weeks{contributionDays{date contributionCount}}}}}}' % LOGIN)
+    u = gql('{user(login:"%s"){followers{totalCount} repositories(ownerAffiliations:OWNER,privacy:PUBLIC,isFork:false,first:100,orderBy:{field:PUSHED_AT,direction:DESC}){totalCount nodes{name url description stargazerCount pushedAt primaryLanguage{name} defaultBranchRef{target{... on Commit{history(first:1){nodes{messageHeadline abbreviatedOid committedDate}}}}} languages(first:6,orderBy:{field:SIZE,direction:DESC}){edges{size node{name}}}}} contributionsCollection{contributionCalendar{totalContributions weeks{contributionDays{date contributionCount}}}}}}' % LOGIN)
     cal = u["contributionsCollection"]["contributionCalendar"]
     return dict(followers=u["followers"]["totalCount"], total=cal["totalContributions"], nrepos=u["repositories"]["totalCount"],
                 days=[x for w in cal["weeks"] for x in w["contributionDays"]], repos=u["repositories"]["nodes"])
+
+def lastcommit(r):
+    try:
+        n = r["defaultBranchRef"]["target"]["history"]["nodes"][0]
+        return n["abbreviatedOid"], n["messageHeadline"], n["committedDate"]
+    except Exception:
+        return "", (r.get("description") or "updated"), r["pushedAt"]
 
 def ago(iso):
     d = (datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None) - datetime.datetime.fromisoformat(iso.rstrip("Z"))).days
@@ -111,52 +119,36 @@ PROJECTS = [
     ("routesim", "Route Sim", "Road networks, congestion and rerouting on graphs.", ["C++", "Data Structures"]),
 ]
 norm = lambda s: re.sub(r"[^a-z0-9]", "", s.lower())
+STACK = [("Frontend", ["React", "Next.js", "TypeScript", "Tailwind CSS", "Three.js", "Vite"]), ("Backend", ["Node.js", "Express", "Flask", "MongoDB", "MySQL", "Firebase"]),
+         ("Mobile & Desktop", ["React Native", "Expo", "Electron", "PyQt6"]), ("AI & Vision", ["Python", "OpenCV", "TensorFlow", "PyTorch", "NumPy", "Pandas"]), ("Systems", ["Linux", "Kali", "C++", "Arduino", "Git"])]
 EXTRA = ["React", "React Native", "Tailwind CSS", "Vite", "Express", "Flask", "MongoDB", "MySQL", "Firebase", "TensorFlow", "PyTorch", "NumPy", "Pandas", "Arduino", "Linux", "Kali", "Git"]
-
-def graph():
-    h = 560; cx, cy, rx, ry = 500, 232, 300, 140
-    b = card(0, 0, W, h) + label(28, 38, "How the work connects") + T(W - 28, 38, "projects · tech", 11.5, "#555", anchor="end", ls=2)
-    for k, dash in ((.55, ""), (1.0, ""), (1.42, ' stroke-dasharray="2 7"')): b += f'<ellipse cx="{cx}" cy="{cy}" rx="{rx*k}" ry="{ry*k}" fill="none" stroke="#1b1b1b"{dash}/>'
-    pos = []
-    for i, p in enumerate(PROJECTS):
-        a = math.radians(-90 + 60 * i); pos.append((cx + rx * math.cos(a), cy + ry * math.sin(a), math.cos(a)))
-    for i, (x, y, _) in enumerate(pos): b += f'<line x1="{cx}" y1="{cy}" x2="{x:.1f}" y2="{y:.1f}" stroke="#3a3a3a"/>'
-    for i in range(6):
-        for j in range(i + 1, 6):
-            sh = [t for t in PROJECTS[i][3] if t in PROJECTS[j][3]]
-            if sh:
-                (x1, y1, _), (x2, y2, _) = pos[i], pos[j]
-                b += f'<line x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" stroke="#8a8a8a" stroke-dasharray="4 5"/>' + T((x1 + x2) / 2 + 10, (y1 + y2) / 2 - 8, " · ".join(sh), 11, "#8a8a8a")
-    b += f'<circle cx="{cx}" cy="{cy}" r="42" fill="#0b0b0b" stroke="#fff"/><circle cx="{cx}" cy="{cy}" r="52" fill="none" stroke="#333" stroke-dasharray="3 6"/>' + T(cx, cy + 8, "SH", 24, "#fff", 800, SANS, "middle", -.5)
-    for (x, y, c), p in zip(pos, PROJECTS):
-        b += f'<circle cx="{x:.1f}" cy="{y:.1f}" r="14" fill="#070707" stroke="#333"/><circle cx="{x:.1f}" cy="{y:.1f}" r="6" fill="#fff"/>'
-        tags = "  ·  ".join(p[3])
-        if abs(c) < .3:
-            top = y < cy; ny = y - 34 if top else y + 36
-            b += T(x, ny, p[1], 18, "#fff", 700, SANS, "middle") + T(x, ny + 19, tags, 12, "#8a8a8a", anchor="middle")
-        else:
-            an, dx = ("start", 26) if c > 0 else ("end", -26)
-            b += T(x + dx, y - 2, p[1], 18, "#fff", 700, SANS, an) + T(x + dx, y + 18, tags, 12, "#8a8a8a", anchor=an)
-    b += T(28, 478, "ALSO USING", 11, "#666", ls=3)
-    x, y = 28, 490
-    for t in EXTRA:
-        c, w = chip(x, y, t)
-        if x + w > W - 28: x = 28; y += 34; c, w = chip(x, y, t)
-        b += c; x += w
-    return svg(W, h, b)
 
 def header(title, right, link=False):
     b = card(0, 0, W, 52, 12) + label(28, 31, title) + T(W - 28 - (20 if link else 0), 31, right.upper(), 11.5, "#8a8a8a" if link else "#555", anchor="end", ls=2.5)
     if link: b += arrow(W - 36, 27, 5, "#8a8a8a", 1.6)
     return svg(W, 52, b, gap=8)
 
-def project(i, p, repo):
-    h = 82; b = card(0, 0, W, h, 12) + T(30, 48, f"{i+1:02d}", 13, "#555") + T(76, 38, p[1], 19, "#fff", 700, SANS, ls=-.3) + T(76, 61, p[2], 13.5, "#8f8f8f", font=SANS)
-    if repo:
-        lang = (repo.get("primaryLanguage") or {}).get("name", "")
-        b += T(W - 92, 38, ("★ %d" % repo["stargazerCount"]) + (f"  ·  {lang}" if lang else ""), 12.5, "#bdbdbd", anchor="end") + T(W - 92, 60, "pushed " + ago(repo["pushedAt"]), 12, "#666", anchor="end")
-    b += f'<circle cx="{W-48}" cy="{h/2}" r="18" fill="#0c0c0c" stroke="#2c2c2c"/>' + arrow(W - 48, h / 2, 6)
-    return svg(W, h, b, gap=8)
+CATS = {"eyespeaks": "Vision", "appstation": "Tooling", "campusmind": "Mobile · AI", "pixie": "Desktop", "studioxenos": "Web", "routesim": "Algorithms"}
+def project(i, p, repo, w):
+    import textwrap
+    h = 214; gid = f"g{i}"
+    defs = f'<radialGradient id="{gid}" cx="{.85 if i % 2 == 0 else .15}" cy="0" r="1"><stop offset="0" stop-color="#1c1c1c"/><stop offset="1" stop-color="#080808"/></radialGradient>'
+    b = f'<rect x=".5" y=".5" width="{w-11}" height="{h-1}" rx="16" fill="url(#{gid})" stroke="#242424"/>'
+    b += f'<text x="{w-14}" y="132" fill="none" stroke="#262626" stroke-width="1.4" font-size="150" font-weight="900" font-family="{SANS}" text-anchor="end" letter-spacing="-8" transform="translate(-10 0)">{i+1:02d}</text>'
+    meta = CATS[p[0]].upper() + (f"   ·   ★ {repo['stargazerCount']}   ·   {ago(repo['pushedAt']).upper()}" if repo else "")
+    b += T(28, 38, meta, 11, "#8a8a8a", ls=2.2) + T(28, 112, p[1], 32, "#fff", 800, SANS, ls=-1)
+    for k, ln in enumerate(textwrap.wrap(p[2], int((w - 110) / 7.2))[:2]): b += T(28, 138 + k * 20, ln, 13.5, "#9a9a9a", font=SANS)
+    b += T(28, h - 26, "  ·  ".join(p[3]), 11.5, "#6c6c6c") + f'<circle cx="{w-50}" cy="{h-40}" r="17" fill="#0b0b0b" stroke="#333"/>' + arrow(w - 50, h - 40, 6)
+    return svg(w, h, b, defs, gap=10)
+
+def stack():
+    h = 52 + len(STACK) * 54 + 10; b = card(0, 0, W, h) + label(28, 38, "Toolkit")
+    for i, (k, items) in enumerate(STACK):
+        y = 60 + i * 54
+        b += f'<line x1="28" x2="{W-28}" y1="{y}" y2="{y}" stroke="#161616"/>' + T(28, y + 33, k.upper(), 11.5, "#777", ls=2.5)
+        x = 230
+        for t in items: c, w = chip(x, y + 14, t); b += c; x += w
+    return svg(W, h, b)
 
 def wedge(cx, cy, r0, r1, a0, a1):
     P_ = lambda r, a: (cx + r * math.sin(a), cy - r * math.cos(a))
@@ -195,15 +187,31 @@ def activity(s, repos):
         lab = f"{n} {round(100*v/S)}%"; b += f'<circle cx="{x+4}" cy="388" r="4" fill="{SHADES[i]}"/>' + T(x + 14, 393, lab, 12, "#bdbdbd"); x += 36 + len(lab) * 7.2
     return svg(W, h, b)
 
-def timeline(repos):
-    rows = repos[:5]; h = 84 + len(rows) * 46; b = card(0, 0, W, h) + label(28, 38, "Latest commits")
-    b += f'<line x1="46" x2="46" y1="76" y2="{h-40}" stroke="#262626"/>'
+def city(days, ox, oy, cell=15, weeks=20):
+    days = days[-weeks * 7:]; a, bb = cell * .866, cell * .5; mx = max([d["contributionCount"] for d in days] + [1])
+    P_ = lambda i, j, z: (ox + (i - j) * a, oy + (i + j) * bb - z)
+    items = sorted(((i // 7, i % 7, d) for i, d in enumerate(days)), key=lambda t: (t[0] + t[1], t[0]))
+    o = ""
+    gp = [P_(-.3, -.3, 0), P_(weeks + .3, -.3, 0), P_(weeks + .3, 7.3, 0), P_(-.3, 7.3, 0)]
+    o += '<polygon points="' + " ".join(f"{x:.1f},{y:.1f}" for x, y in gp) + '" fill="#0a0a0a" stroke="#1e1e1e"/>'
+    for i, j, d in items:
+        c = d["contributionCount"]; q = (c / mx) ** .6 if c else 0; z = 1.6 + q * 62
+        t = int(112 + 143 * q) if c else 0
+        top, lf, rt = (f"rgb({t},{t},{t})", f"rgb({int(t*.66)},{int(t*.66)},{int(t*.66)})", f"rgb({int(t*.42)},{int(t*.42)},{int(t*.42)})") if c else ("#1d1d1d", "#151515", "#101010")
+        m = .09; i0, i1, j0, j1 = i + m, i + 1 - m, j + m, j + 1 - m
+        pt = lambda *pp: " ".join(f"{x:.1f},{y:.1f}" for x, y in pp)
+        o += f'<g><title>{d["date"]}: {c}</title><polygon points="{pt(P_(i0,j1,z),P_(i1,j1,z),P_(i1,j1,0),P_(i0,j1,0))}" fill="{lf}"/><polygon points="{pt(P_(i1,j0,z),P_(i1,j1,z),P_(i1,j1,0),P_(i1,j0,0))}" fill="{rt}"/><polygon points="{pt(P_(i0,j0,z),P_(i1,j0,z),P_(i1,j1,z),P_(i0,j1,z))}" fill="{top}"/></g>'
+    return o
+
+def commits(s, repos):
+    rows = sorted(repos[:6], key=lambda r: lastcommit(r)[2], reverse=True)[:5]; h = 340
+    b = card(0, 0, W, h) + label(28, 38, "Commit city") + T(28 + 150, 38, "last 20 weeks", 11.5, "#555", ls=2) + city(s["days"], 118, 118)
+    b += f'<line x1="470" x2="470" y1="28" y2="{h-28}" stroke="#1b1b1b"/>' + label(496, 38, "Latest commits")
     for i, r in enumerate(rows):
-        y = 84 + i * 46
-        b += f'<circle cx="46" cy="{y}" r="5" fill="{"#fff" if i == 0 else "#070707"}" stroke="{"#fff" if i == 0 else "#555"}"/>'
-        b += T(72, y + 5, r["name"], 15, "#fff", 600, SANS) + T(270, y + 5, (r.get("description") or "")[:54], 13, "#8a8a8a", font=SANS)
-        lang = (r.get("primaryLanguage") or {}).get("name", "")
-        b += T(W - 130, y + 5, lang, 12.5, "#bdbdbd", anchor="end") + T(W - 28, y + 5, ago(r["pushedAt"]), 12.5, "#666", anchor="end")
+        oid, msg, dt = lastcommit(r); y = 82 + i * 49
+        b += f'<rect x="496" y="{y-12}" width="6" height="6" rx="1.5" fill="{"#fff" if i == 0 else "#555"}"/>'
+        b += T(516, y - 4, (msg[:46] + "…") if len(msg) > 47 else msg, 14.5, "#f0f0f0", 600, SANS)
+        b += T(516, y + 16, f"{r['name']}   ·   {oid}   ·   {ago(dt)}".replace("·   ·", "·"), 11.5, "#6f6f6f")
     return svg(W, h, b)
 
 def contact_card():
@@ -219,8 +227,9 @@ def build():
     s = fetch(); os.makedirs(OUT, exist_ok=True); repos = s["repos"]
     for f in os.listdir(OUT):
         if f.endswith(".svg"): os.remove(os.path.join(OUT, f))
-    save("specbar.svg", specbar()); save("identity.svg", idcard_and_quote()); save("graph.svg", graph()); save("activity.svg", activity(s, repos))
-    save("timeline.svg", timeline(repos)); save("contact.svg", contact_card()); save("footer.svg", footer()); save("hd-index.svg", header("Project index", "all repositories", True))
+    save("specbar.svg", specbar()); save("identity.svg", idcard_and_quote()); save("activity.svg", activity(s, repos)); save("stack.svg", stack())
+    save("commits.svg", commits(s, repos)); save("contact.svg", contact_card()); save("footer.svg", footer())
+    save("hd-work.svg", header("Selected work", "all repositories", True))
     ph, tel = P["phone"], P["phone"].lstrip("+"); T_ = []
     if P.get("linkedin"): T_.append(("linkedin", "LinkedIn", "Connect", P["linkedin"]))
     if P.get("email"): T_.append(("mail", "Gmail", P["email"], "mailto:" + P["email"]))
@@ -229,11 +238,11 @@ def build():
     tw = f"{99 / len(T_):.1f}%"; trow = ""
     for k, t, v, href in T_:
         save(f"tile-{k}.svg", tile(k, t, v)); trow += f'<a href="{esc(href)}"><img src="assets/tile-{k}.svg" alt="{t}" width="{tw}"></a>'
-    rows = ""
-    for i, p in enumerate(PROJECTS):
+    widths = [600, 380, 380, 600, 490, 490]; rows = ""
+    for i, (p, w) in enumerate(zip(PROJECTS, widths)):
         repo = next((r for r in repos if norm(r["name"]) == p[0]), None) or next((r for r in repos if p[0] in norm(r["name"])), None)
-        save(f"project-{p[0]}.svg", project(i, p, repo)); url = repo["url"] if repo else f"https://github.com/{LOGIN}?tab=repositories"
-        rows += f'<a href="{url}"><img src="assets/project-{p[0]}.svg" alt="{p[1]}" width="100%"></a>\n<br>\n'
+        save(f"project-{p[0]}.svg", project(i, p, repo, w)); url = repo["url"] if repo else f"https://github.com/{LOGIN}?tab=repositories"
+        rows += f'<a href="{url}"><img src="assets/project-{p[0]}.svg" alt="{p[1]}" width="{w/10-.3:.1f}%"></a>' + ("\n<br>\n" if i % 2 else "")
     im = lambda n, alt: f'<img src="assets/{n}" alt="{alt}" width="100%">'
     md = f"""<div align="center">
 
@@ -241,22 +250,18 @@ def build():
 
 {im("specbar.svg", "33.6844 N 73.0479 E — Islamabad, Pakistan")}
 
-{trow}
-
-<br>
-
 {im("identity.svg", "Developer ID — sudo build it.")}
 
-{im("graph.svg", "How the work connects")}
-
-<a href="https://github.com/{LOGIN}?tab=repositories"><img src="assets/hd-index.svg" alt="Project index" width="100%"></a>
+<a href="https://github.com/{LOGIN}?tab=repositories"><img src="assets/hd-work.svg" alt="Selected work" width="100%"></a>
 <br>
 {rows}
 <br>
 
+{im("stack.svg", "Toolkit")}
+
 {im("activity.svg", "Activity")}
 
-{im("timeline.svg", "Latest commits")}
+{im("commits.svg", "Commit city and latest commits")}
 
 {im("contact.svg", "Contact")}
 

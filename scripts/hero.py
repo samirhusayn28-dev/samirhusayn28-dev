@@ -54,15 +54,6 @@ def text_layer():
     for c in sub: g.text((x,410),c,font=fm,fill=AMB,anchor="ls"); x+=g.textlength(c,font=fm)+tr
     note="# if it doesn't exist yet: sudo build it."
     g.text((W-34,H-30),note,font=font("jetbrains-mono-latin-500-normal",14),fill=(225,225,225),anchor="rs")
-    fc=font("jetbrains-mono-latin-500-normal",16); lines=["LINKEDIN","GMAIL","+92 339 3974946"]
-    shd=Image.new("RGBA",(W,H),(0,0,0,0)); sg=ImageDraw.Draw(shd); cl=Image.new("RGBA",(W,H),(0,0,0,0)); cg=ImageDraw.Draw(cl)
-    for k_,tx in enumerate(lines):
-        y_=H-92+k_*28
-        for d_,(xx,t_) in ((sg,((34,">"),(58,tx))),(cg,((34,">"),(58,tx)))) if False else []: pass
-        sg.text((34,y_),">",font=fc,fill=(0,0,0,255),anchor="ls",stroke_width=9,stroke_fill=(0,0,0,255)); sg.text((58,y_),tx,font=fc,fill=(0,0,0,255),anchor="ls",stroke_width=9,stroke_fill=(0,0,0,255))
-        cg.text((34,y_),">",font=fc,fill=(150,150,150,255),anchor="ls"); cg.text((58,y_),tx,font=fc,fill=(255,255,255,255),anchor="ls")
-    shd=shd.filter(ImageFilter.GaussianBlur(8)); shd.putalpha(shd.getchannel("A").point(lambda v:int(v*.9)))
-    base=Image.new("RGBA",(W,H),(0,0,0,0)); base.alpha_composite(shd); base.alpha_composite(im); base.alpha_composite(cl); im=base
     return im
 TEXT=text_layer()
 ROLES=["WEB DEVELOPER","APP DEVELOPER","DESKTOP APP BUILDER","LINUX POWER USER"]
@@ -117,5 +108,5 @@ def frame(n):
     typing(ImageDraw.Draw(im),t)
     return im
 frames=[frame(n) for n in range(N)]
-frames[20].save("still_v6.png")
-frames[0].save("hero_v6.webp",save_all=True,append_images=frames[1:],duration=round(1000/FPS),loop=0,quality=48,method=6)
+frames[20].save("still_v5.png")
+frames[0].save("hero_v5.webp",save_all=True,append_images=frames[1:],duration=round(1000/FPS),loop=0,quality=48,method=6)
