@@ -53,7 +53,6 @@ def text_layer():
     tr=6; w=sum(g.textlength(c,font=fm)+tr for c in sub)-tr; x=CX-w/2
     for c in sub: g.text((x,410),c,font=fm,fill=AMB,anchor="ls"); x+=g.textlength(c,font=fm)+tr
     note="# if it doesn't exist yet: sudo build it."
-    g.text((W-34,H-30),note,font=font("jetbrains-mono-latin-500-normal",14),fill=(225,225,225),anchor="rs")
     return im
 TEXT=text_layer()
 ROLES=["WEB DEVELOPER","APP DEVELOPER","DESKTOP APP BUILDER","LINUX POWER USER"]
@@ -108,5 +107,5 @@ def frame(n):
     typing(ImageDraw.Draw(im),t)
     return im
 frames=[frame(n) for n in range(N)]
-frames[20].save("still_v5.png")
-frames[0].save("hero_v5.webp",save_all=True,append_images=frames[1:],duration=round(1000/FPS),loop=0,quality=48,method=6)
+frames[20].save("still_v7.png")
+frames[0].save("hero_v7.webp",save_all=True,append_images=frames[1:],duration=round(1000/FPS),loop=0,quality=48,method=6)

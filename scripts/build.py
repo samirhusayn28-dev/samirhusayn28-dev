@@ -62,9 +62,16 @@ def streaks(days):
 
 # ───────────────────────── svg helpers ─────────────────────────
 SANSB = SANS
-def svg(w, h, body, defs="", gap=14):
+def svg(w, h, body, defs="", gap=0):
     return f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h+gap}" viewBox="0 0 {w} {h+gap}" font-family="{MONO}"><defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0e0e0e"/><stop offset="1" stop-color="#080808"/></linearGradient>{defs}</defs>{body}</svg>'
-def card(x, y, w, h, r=14): return f'<rect x="{x+.5}" y="{y+.5}" width="{w-1}" height="{h-1}" rx="{r}" fill="url(#cg)" stroke="#232323"/>'
+_MR = random.Random(datetime.date.today().isoformat())
+def marks(x, y, w, h, L=15):
+    """a light streak that travels around the border (SMIL, works inside GitHub <img>); speed/phase random per box"""
+    d = _MR.uniform(7, 13); st = _MR.uniform(0, d)
+    rect = lambda a, n, o: (f'<rect x="{x+1}" y="{y+1}" width="{w-2}" height="{h-2}" fill="none" stroke="#fff" stroke-opacity="{o}" stroke-width="2" pathLength="100" stroke-dasharray="{n} {100-n}">'
+                            f'<animate attributeName="stroke-dashoffset" from="100" to="0" dur="{d:.1f}s" begin="-{st:.1f}s" repeatCount="indefinite"/></rect>')
+    return rect(0, 24, .22) + rect(0, 9, .95)
+def card(x, y, w, h, r=0, ob=True, orr=False): return f'<rect x="{x+.5}" y="{y+.5}" width="{w if orr else w-1}" height="{h if ob else h-1}" fill="url(#cg)" stroke="#2e2e2e"/>' + marks(x, y, w, h)
 def label(x, y, t, right=None):
     o = f'<rect x="{x}" y="{y-10}" width="3" height="13" rx="1.5" fill="#fff"/><text x="{x+14}" y="{y+1}" fill="#9a9a9a" font-size="12" letter-spacing="3.5">{esc(t.upper())}</text>'
     return o
@@ -85,29 +92,28 @@ ICONS = {
  "phone": '<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/>',
  "globe": '<circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/>',
 }
-def tile(kind, title, value, w=240, h=124):
-    b = card(0, 0, w, h) + f'<g transform="translate(24 22) scale(1.2)" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">{ICONS[kind]}</g>'
-    b += arrow(w - 30, 34, 7, "#8a8a8a", 1.8) + T(24, 88, title.upper(), 11.5, "#777", ls=2.8) + T(24, 108, value, 15.5, "#fff", 600, SANS)
-    return svg(w, h, b, gap=0)
+def tile(kind, title, value, w=1000 / 3, h=96, last=False):
+    b = card(0, 0, w, h, ob=False, orr=not last) + f'<g transform="translate(24 18) scale(1)" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">{ICONS[kind]}</g>'
+    b += arrow(w - 28, 30, 6.5, "#8a8a8a", 1.8) + T(24, h - 38, title.upper(), 11, "#777", ls=2.8) + T(24, h - 18, value, 15, "#fff", 600, SANS)
+    return svg(w, h, b)
 
 def specbar(): 
     b = card(0, 0, W, 44, 10) + T(26, 27, "33.6844° N   73.0479° E", 12, "#bdbdbd", ls=1.5) + T(W / 2, 27, "ISLAMABAD  ·  PAKISTAN  ·  UTC+5", 12, "#777", anchor="middle", ls=3)
-    b += T(W - 26, 27, "REV " + datetime.date.today().strftime("%Y.%m.%d"), 12, "#bdbdbd", anchor="end", ls=1.5)
     return svg(W, 44, b)
 
 def idcard_and_quote():
-    h = 300; b = card(0, 0, 400, h) + label(28, 38, "Developer ID") + T(372, 38, "SH-2026", 11.5, "#666", anchor="end", ls=2)
-    b += '<rect x="28" y="64" width="96" height="124" rx="8" fill="#0b0b0b" stroke="#2c2c2c"/>' + T(76, 140, "SH", 40, "#fff", 800, SANS, "middle", -1)
+    h = 300; b = card(0, 0, 420, h, orr=True) + label(28, 38, "Developer ID")
+    b += '<rect x="28" y="64" width="96" height="124" rx="8" fill="#0b0b0b" stroke="#2c2c2c"/>' + T(44, 140, "SH", 40, "#fff", 800, SANS, "start", -1) + '<rect x="101" y="131" width="9" height="9" fill="#fff"/>'
     b += '<path d="M28 82V64H46M106 64H124V82M28 170V188H46M106 188H124V170" fill="none" stroke="#fff" stroke-width="1.5"/>'
-    F = [(146, 80, "SURNAME", "Husayn"), (262, 80, "GIVEN NAME", "Samir"), (146, 126, "ROLE", "Software Engineering Student"), (146, 172, "UNIVERSITY", "Air University Islamabad")]
+    F = [(146, 82, "FIRST NAME", "Samir"), (262, 82, "LAST NAME", "Husayn"), (146, 134, "ROLE", "Software Engineering Student"), (146, 186, "UNIVERSITY", "Air University Islamabad")]
     for x, y, k, v in F: b += T(x, y, k, 10.5, "#6a6a6a", ls=2.5) + T(x, y + 20, v, 15, "#f2f2f2", 600, SANS)
-    b += T(28, 214, "STUDIO", 10.5, "#6a6a6a", ls=2.5) + T(28, 234, "Xenos", 15, "#f2f2f2", 600, SANS) + '<line x1="28" x2="372" y1="248" y2="248" stroke="#1d1d1d"/>'
-    m1 = "P<PAK<HUSAYN<<SAMIR".ljust(44, "<"); m2 = "SWE<AIRUNI<ISB<XENOS<2026".ljust(44, "<")
-    b += T(28, 270, m1, 11.5, "#5c5c5c", ls=.6) + T(28, 288, m2, 11.5, "#5c5c5c", ls=.6)
+    b += '<line x1="28" x2="392" y1="242" y2="242" stroke="#1d1d1d"/>'
+    m1 = "P<PAK<SAMIR<<HUSAYN".ljust(44, "<"); m2 = "SWE<AIRUNI<ISB".ljust(44, "<")
+    b += T(28, 262, m1, 11.5, "#5c5c5c", ls=.6) + T(28, 278, m2, 11.5, "#5c5c5c", ls=.6)
     x0 = 420; b += card(x0, 0, 580, h)
     b += T(x0 + 36, 104, "# if it doesn't exist yet:", 20, "#7a7a7a") + T(x0 + 32, 186, "sudo build it.", 80, "#fff", 900, SANS, ls=-4)
     b += T(x0 + 36, 236, "WEB  ·  APPS  ·  DESKTOP  ·  LINUX POWER USER", 12, "#9a9a9a", ls=3)
-    b += f'<circle cx="{x0+40}" cy="268" r="4" fill="#fff"><animate attributeName="opacity" values="1;.35;1" dur="3s" repeatCount="indefinite"/></circle>' + T(x0 + 54, 272, "OPEN TO REACT AND PYTHON COLLABORATIONS", 11, "#cfcfcf", ls=2.5)
+    b += f'<circle cx="{x0+40}" cy="268" r="4" fill="#fff"><animate attributeName="opacity" values="1;.35;1" dur="3s" repeatCount="indefinite"/></circle>' + T(x0 + 54, 272, "OPEN TO COLLABORATIONS", 11, "#cfcfcf", ls=2.5)
     return svg(W, h, b)
 
 PROJECTS = [
@@ -126,20 +132,20 @@ EXTRA = ["React", "React Native", "Tailwind CSS", "Vite", "Express", "Flask", "M
 def header(title, right, link=False):
     b = card(0, 0, W, 52, 12) + label(28, 31, title) + T(W - 28 - (20 if link else 0), 31, right.upper(), 11.5, "#8a8a8a" if link else "#555", anchor="end", ls=2.5)
     if link: b += arrow(W - 36, 27, 5, "#8a8a8a", 1.6)
-    return svg(W, 52, b, gap=8)
+    return svg(W, 52, b)
 
 CATS = {"eyespeaks": "Vision", "appstation": "Tooling", "campusmind": "Mobile · AI", "pixie": "Desktop", "studioxenos": "Web", "routesim": "Algorithms"}
-def project(i, p, repo, w):
+def project(i, p, repo, w, left):
     import textwrap
     h = 214; gid = f"g{i}"
     defs = f'<radialGradient id="{gid}" cx="{.85 if i % 2 == 0 else .15}" cy="0" r="1"><stop offset="0" stop-color="#1c1c1c"/><stop offset="1" stop-color="#080808"/></radialGradient>'
-    b = f'<rect x=".5" y=".5" width="{w-11}" height="{h-1}" rx="16" fill="url(#{gid})" stroke="#242424"/>'
+    b = f'<rect x=".5" y=".5" width="{w if left else w-1}" height="{h}" fill="url(#{gid})" stroke="#2e2e2e"/>' + marks(0, 0, w, h)
     b += f'<text x="{w-14}" y="132" fill="none" stroke="#262626" stroke-width="1.4" font-size="150" font-weight="900" font-family="{SANS}" text-anchor="end" letter-spacing="-8" transform="translate(-10 0)">{i+1:02d}</text>'
-    meta = CATS[p[0]].upper() + (f"   ·   ★ {repo['stargazerCount']}   ·   {ago(repo['pushedAt']).upper()}" if repo else "")
+    meta = CATS[p[0]].upper() + (f"   ·   ★ {repo['stargazerCount']}" if repo else "")
     b += T(28, 38, meta, 11, "#8a8a8a", ls=2.2) + T(28, 112, p[1], 32, "#fff", 800, SANS, ls=-1)
     for k, ln in enumerate(textwrap.wrap(p[2], int((w - 110) / 7.2))[:2]): b += T(28, 138 + k * 20, ln, 13.5, "#9a9a9a", font=SANS)
-    b += T(28, h - 26, "  ·  ".join(p[3]), 11.5, "#6c6c6c") + f'<circle cx="{w-50}" cy="{h-40}" r="17" fill="#0b0b0b" stroke="#333"/>' + arrow(w - 50, h - 40, 6)
-    return svg(w, h, b, defs, gap=10)
+    b += T(28, h - 26, "  ·  ".join(p[3]), 11.5, "#6c6c6c") + f'<circle cx="{w-40}" cy="{h-40}" r="17" fill="#0b0b0b" stroke="#333"/>' + arrow(w - 40, h - 40, 6)
+    return svg(w, h, b, defs)
 
 def stack():
     h = 52 + len(STACK) * 54 + 10; b = card(0, 0, W, h) + label(28, 38, "Toolkit")
@@ -216,7 +222,7 @@ def commits(s, repos):
 
 def contact_card():
     h = 150; b = card(0, 0, W, h) + label(28, 38, "Contact")
-    b += T(28, 92, "Have a project in mind?", 34, "#fff", 800, SANS, ls=-1.2) + T(28, 124, "Reach me on any channel below. Islamabad, PKT (UTC+5).", 14, "#8a8a8a", font=SANS)
+    b += T(28, 92, "Have a project in mind?", 34, "#fff", 800, SANS, ls=-1.2) + T(28, 124, "Reach me on any channel below. Based in Islamabad, PKT (UTC+5).", 14, "#8a8a8a", font=SANS)
     return svg(W, h, b)
 
 def footer():
@@ -230,45 +236,30 @@ def build():
     save("specbar.svg", specbar()); save("identity.svg", idcard_and_quote()); save("activity.svg", activity(s, repos)); save("stack.svg", stack())
     save("commits.svg", commits(s, repos)); save("contact.svg", contact_card()); save("footer.svg", footer())
     save("hd-work.svg", header("Selected work", "all repositories", True))
-    ph, tel = P["phone"], P["phone"].lstrip("+"); T_ = []
-    if P.get("linkedin"): T_.append(("linkedin", "LinkedIn", "Connect", P["linkedin"]))
+    tel = P["phone"].lstrip("+"); T_ = []
+    if P.get("linkedin"): T_.append(("linkedin", "LinkedIn", "Connect on LinkedIn", P["linkedin"]))
     if P.get("email"): T_.append(("mail", "Gmail", P["email"], "mailto:" + P["email"]))
-    T_ += [("whatsapp", "WhatsApp", P["phone_display"], f"https://wa.me/{tel}"), ("phone", "Call", P["phone_display"], f"tel:{ph}")]
-    if not P.get("linkedin") or not P.get("email"): print("!! fill linkedin / email in profile.json")
-    tw = f"{99 / len(T_):.1f}%"; trow = ""
-    for k, t, v, href in T_:
-        save(f"tile-{k}.svg", tile(k, t, v)); trow += f'<a href="{esc(href)}"><img src="assets/tile-{k}.svg" alt="{t}" width="{tw}"></a>'
-    widths = [600, 380, 380, 600, 490, 490]; rows = ""
+    T_.append(("whatsapp", "WhatsApp", P["phone_display"], f"https://wa.me/{tel}"))
+    trow = ""
+    for n, (k, t, v, href) in enumerate(T_):
+        save(f"tile-{k}.svg", tile(k, t, v, 1000 / len(T_), 96, n == len(T_) - 1)); trow += f'<a href="{esc(href)}"><img align="top" src="assets/tile-{k}.svg" alt="{t}" width="{99.9 / len(T_):.2f}%"></a>'
+    widths = [600, 400, 400, 600, 500, 500]; rows = ""
     for i, (p, w) in enumerate(zip(PROJECTS, widths)):
         repo = next((r for r in repos if norm(r["name"]) == p[0]), None) or next((r for r in repos if p[0] in norm(r["name"])), None)
-        save(f"project-{p[0]}.svg", project(i, p, repo, w)); url = repo["url"] if repo else f"https://github.com/{LOGIN}?tab=repositories"
-        rows += f'<a href="{url}"><img src="assets/project-{p[0]}.svg" alt="{p[1]}" width="{w/10-.3:.1f}%"></a>' + ("\n<br>\n" if i % 2 else "")
-    im = lambda n, alt: f'<img src="assets/{n}" alt="{alt}" width="100%">'
+        save(f"project-{p[0]}.svg", project(i, p, repo, w, i % 2 == 0)); url = repo["url"] if repo else f"https://github.com/{LOGIN}?tab=repositories"
+        rows += f'<a href="{url}"><img align="top" src="assets/project-{p[0]}.svg" alt="{p[1]}" width="{w/10-.05:.2f}%"></a>' + ("\n" if i % 2 else "")
+    im = lambda n, alt: f'<img align="top" src="assets/{n}" alt="{alt}" width="100%">'
     md = f"""<div align="center">
-
-<img src="assets/hero.webp" alt="{P["name"]} — Software Engineering Student, Islamabad PK" width="100%">
-
+<img align="top" src="assets/hero.webp" alt="{P["name"]} — Software Engineering Student, Islamabad PK" width="100%">
 {im("specbar.svg", "33.6844 N 73.0479 E — Islamabad, Pakistan")}
-
 {im("identity.svg", "Developer ID — sudo build it.")}
-
-<a href="https://github.com/{LOGIN}?tab=repositories"><img src="assets/hd-work.svg" alt="Selected work" width="100%"></a>
-<br>
-{rows}
-<br>
-
-{im("stack.svg", "Toolkit")}
-
+<a href="https://github.com/{LOGIN}?tab=repositories"><img align="top" src="assets/hd-work.svg" alt="Selected work" width="100%"></a>
+{rows}{im("stack.svg", "Toolkit")}
 {im("activity.svg", "Activity")}
-
 {im("commits.svg", "Commit city and latest commits")}
-
 {im("contact.svg", "Contact")}
-
 {trow}
-
 {im("footer.svg", "footer")}
-
 </div>
 """
     open(os.path.join(ROOT, "README.md"), "w").write(md); print("ok", s["nrepos"], "repos")
