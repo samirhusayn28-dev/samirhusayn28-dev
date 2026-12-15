@@ -3,9 +3,8 @@
 <img align="top" src="assets/specbar.svg" alt="33.6844 N 73.0479 E — Islamabad, Pakistan" width="100%">
 <img align="top" src="assets/identity.svg" alt="Developer ID — sudo build it." width="100%">
 <a href="https://github.com/samirhusayn28-dev?tab=repositories"><img align="top" src="assets/hd-work.svg" alt="Selected work" width="100%"></a>
-<a href="https://github.com/samirhusayn28-dev/eyespeaks"><img align="top" src="assets/project-eyespeaks.svg" alt="EyeSpeaks" width="59.95%"></a><a href="https://github.com/samirhusayn28-dev?tab=repositories"><img align="top" src="assets/project-appstation.svg" alt="AppStation" width="39.95%"></a>
-<a href="https://github.com/samirhusayn28-dev/campusmind"><img align="top" src="assets/project-campusmind.svg" alt="CampusMind" width="39.95%"></a><a href="https://github.com/samirhusayn28-dev?tab=repositories"><img align="top" src="assets/project-pixie.svg" alt="Pixie" width="59.95%"></a>
-<a href="https://github.com/samirhusayn28-dev?tab=repositories"><img align="top" src="assets/project-studioxenos.svg" alt="StudioXenos" width="49.95%"></a><a href="https://github.com/samirhusayn28-dev?tab=repositories"><img align="top" src="assets/project-routesim.svg" alt="Route Sim" width="49.95%"></a>
+<a href="https://github.com/samirhusayn28-dev/eyespeaks"><img align="top" src="assets/project-1.svg" alt="Eyespeaks" width="59.95%"></a><a href="https://github.com/samirhusayn28-dev/campusmind"><img align="top" src="assets/project-2.svg" alt="Campusmind" width="39.95%"></a>
+<a href="https://github.com/samirhusayn28-dev/desktop-pet"><img align="top" src="assets/project-3.svg" alt="Desktop Pet" width="39.95%"></a><a href="https://github.com/samirhusayn28-dev/news-app"><img align="top" src="assets/project-4.svg" alt="News App" width="59.95%"></a>
 <img align="top" src="assets/stack.svg" alt="Toolkit" width="100%">
 <img align="top" src="assets/activity.svg" alt="Activity" width="100%">
 <img align="top" src="assets/commits.svg" alt="Commit city and latest commits" width="100%">

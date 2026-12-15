@@ -26,17 +26,18 @@ def fetch():
         days = [{"date": str(d + datetime.timedelta(i)), "contributionCount": max(0, int(random.gauss(2, 3)))} for i in range(371)]
         now = datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None)
         def rp(n, desc, lang, ago, st): return dict(name=n, url=f"https://github.com/{LOGIN}/{n}", description=desc, stargazerCount=st,
+            repositoryTopics={"nodes": [{"topic": {"name": t}} for t in ["python", "opencv"][: 1 + st % 2]]},
             defaultBranchRef={"target": {"history": {"nodes": [{"abbreviatedOid": "%07x" % random.randrange(16**7), "messageHeadline": random.choice(["feat: add voice commands", "fix: blink threshold drift", "refactor: split camera module", "chore: update deps", "feat: dark mode"]), "committedDate": (now - datetime.timedelta(days=ago)).isoformat() + "Z"}]}}},
             pushedAt=(now - datetime.timedelta(days=ago)).isoformat() + "Z", primaryLanguage={"name": lang},
             languages={"edges": [{"size": 9000, "node": {"name": lang}}, {"size": 2500, "node": {"name": "CSS"}}]})
         repos = [rp("eyespeaks", "Hands-free computer control", "Python", 2, 4), rp("campusmind", "AI study companion", "TypeScript", 5, 2),
                  rp("desktop-pet", "Electron pet", "JavaScript", 9, 1), rp("news-app", "News aggregator", "TypeScript", 14, 0),
                  rp("chess-web", "Next.js chess", "TypeScript", 20, 3), rp("clinic-site", "Clinic website", "TypeScript", 31, 0)]
-        return dict(followers=12, total=sum(x["contributionCount"] for x in days), days=days, repos=repos, nrepos=22)
-    u = gql('{user(login:"%s"){followers{totalCount} repositories(ownerAffiliations:OWNER,privacy:PUBLIC,isFork:false,first:100,orderBy:{field:PUSHED_AT,direction:DESC}){totalCount nodes{name url description stargazerCount pushedAt primaryLanguage{name} defaultBranchRef{target{... on Commit{history(first:1){nodes{messageHeadline abbreviatedOid committedDate}}}}} languages(first:6,orderBy:{field:SIZE,direction:DESC}){edges{size node{name}}}}} contributionsCollection{contributionCalendar{totalContributions weeks{contributionDays{date contributionCount}}}}}}' % LOGIN)
+        return dict(followers=12, total=sum(x["contributionCount"] for x in days), days=days, repos=repos, nrepos=22, starred=[dict(r, owner={"login": LOGIN}) for r in repos[:4]])
+    u = gql('{user(login:"%s"){followers{totalCount} repositories(ownerAffiliations:OWNER,privacy:PUBLIC,isFork:false,first:100,orderBy:{field:PUSHED_AT,direction:DESC}){totalCount nodes{name url description stargazerCount pushedAt primaryLanguage{name} repositoryTopics(first:4){nodes{topic{name}}} defaultBranchRef{target{... on Commit{history(first:1){nodes{messageHeadline abbreviatedOid committedDate}}}}} languages(first:6,orderBy:{field:SIZE,direction:DESC}){edges{size node{name}}}}} starredRepositories(first:50,orderBy:{field:STARRED_AT,direction:DESC}){nodes{owner{login} name url description stargazerCount pushedAt primaryLanguage{name} repositoryTopics(first:4){nodes{topic{name}}} languages(first:6,orderBy:{field:SIZE,direction:DESC}){edges{size node{name}}}}} contributionsCollection{contributionCalendar{totalContributions weeks{contributionDays{date contributionCount}}}}}}' % LOGIN)
     cal = u["contributionsCollection"]["contributionCalendar"]
     return dict(followers=u["followers"]["totalCount"], total=cal["totalContributions"], nrepos=u["repositories"]["totalCount"],
-                days=[x for w in cal["weeks"] for x in w["contributionDays"]], repos=u["repositories"]["nodes"])
+                days=[x for w in cal["weeks"] for x in w["contributionDays"]], repos=u["repositories"]["nodes"], starred=u["starredRepositories"]["nodes"])
 
 def lastcommit(r):
     try:
@@ -64,13 +65,8 @@ def streaks(days):
 SANSB = SANS
 def svg(w, h, body, defs="", gap=0):
     return f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h+gap}" viewBox="0 0 {w} {h+gap}" font-family="{MONO}"><defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0e0e0e"/><stop offset="1" stop-color="#080808"/></linearGradient>{defs}</defs>{body}</svg>'
-_MR = random.Random(datetime.date.today().isoformat())
 def marks(x, y, w, h, L=15):
-    """a light streak that travels around the border (SMIL, works inside GitHub <img>); speed/phase random per box"""
-    d = _MR.uniform(7, 13); st = _MR.uniform(0, d)
-    rect = lambda a, n, o: (f'<rect x="{x+1}" y="{y+1}" width="{w-2}" height="{h-2}" fill="none" stroke="#fff" stroke-opacity="{o}" stroke-width="2" pathLength="100" stroke-dasharray="{n} {100-n}">'
-                            f'<animate attributeName="stroke-dashoffset" from="100" to="0" dur="{d:.1f}s" begin="-{st:.1f}s" repeatCount="indefinite"/></rect>')
-    return rect(0, 24, .22) + rect(0, 9, .95)
+    return ""   # border animation removed
 def card(x, y, w, h, r=0, ob=True, orr=False): return f'<rect x="{x+.5}" y="{y+.5}" width="{w if orr else w-1}" height="{h if ob else h-1}" fill="url(#cg)" stroke="#2e2e2e"/>' + marks(x, y, w, h)
 def label(x, y, t, right=None):
     o = f'<rect x="{x}" y="{y-10}" width="3" height="13" rx="1.5" fill="#fff"/><text x="{x+14}" y="{y+1}" fill="#9a9a9a" font-size="12" letter-spacing="3.5">{esc(t.upper())}</text>'
@@ -135,14 +131,30 @@ def header(title, right, link=False):
     return svg(W, 52, b)
 
 CATS = {"eyespeaks": "Vision", "appstation": "Tooling", "campusmind": "Mobile · AI", "pixie": "Desktop", "studioxenos": "Web", "routesim": "Algorithms"}
+def empty_tile():
+    b = card(0, 0, W, 120) + T(W / 2, 54, "NOTHING STARRED YET", 12, "#8a8a8a", anchor="middle", ls=4) + T(W / 2, 84, "Star one of your own repositories on GitHub and it will appear here.", 14, "#cfcfcf", font=SANS, anchor="middle")
+    return svg(W, 120, b)
+
+def pretty(n):
+    n = n.replace("-", " ").replace("_", " ")
+    return n.title() if n.islower() else n
+
+def to_project(r):
+    langs = [e["node"]["name"] for e in (r.get("languages") or {}).get("edges", [])][:3]
+    topics = [t["topic"]["name"] for t in (r.get("repositoryTopics") or {}).get("nodes", [])]
+    tags = topics or langs
+    cat = ((r.get("primaryLanguage") or {}).get("name") or "Project")
+    return (r["name"], pretty(r["name"]), r.get("description") or "No description yet.", tags[:4], cat)
+
 def project(i, p, repo, w, left):
     import textwrap
     h = 214; gid = f"g{i}"
     defs = f'<radialGradient id="{gid}" cx="{.85 if i % 2 == 0 else .15}" cy="0" r="1"><stop offset="0" stop-color="#1c1c1c"/><stop offset="1" stop-color="#080808"/></radialGradient>'
     b = f'<rect x=".5" y=".5" width="{w if left else w-1}" height="{h}" fill="url(#{gid})" stroke="#2e2e2e"/>' + marks(0, 0, w, h)
     b += f'<text x="{w-14}" y="132" fill="none" stroke="#262626" stroke-width="1.4" font-size="150" font-weight="900" font-family="{SANS}" text-anchor="end" letter-spacing="-8" transform="translate(-10 0)">{i+1:02d}</text>'
-    meta = CATS[p[0]].upper() + (f"   ·   ★ {repo['stargazerCount']}" if repo else "")
-    b += T(28, 38, meta, 11, "#8a8a8a", ls=2.2) + T(28, 112, p[1], 32, "#fff", 800, SANS, ls=-1)
+    meta = p[4].upper() + f"   ·   ★ {repo['stargazerCount']}"
+    fs = 32 if len(p[1]) <= 14 else 26 if len(p[1]) <= 20 else 20
+    b += T(28, 38, meta, 11, "#8a8a8a", ls=2.2) + T(28, 112, p[1], fs, "#fff", 800, SANS, ls=-1)
     for k, ln in enumerate(textwrap.wrap(p[2], int((w - 110) / 7.2))[:2]): b += T(28, 138 + k * 20, ln, 13.5, "#9a9a9a", font=SANS)
     b += T(28, h - 26, "  ·  ".join(p[3]), 11.5, "#6c6c6c") + f'<circle cx="{w-40}" cy="{h-40}" r="17" fill="#0b0b0b" stroke="#333"/>' + arrow(w - 40, h - 40, 6)
     return svg(w, h, b, defs)
@@ -235,7 +247,7 @@ def build():
         if f.endswith(".svg"): os.remove(os.path.join(OUT, f))
     save("specbar.svg", specbar()); save("identity.svg", idcard_and_quote()); save("activity.svg", activity(s, repos)); save("stack.svg", stack())
     save("commits.svg", commits(s, repos)); save("contact.svg", contact_card()); save("footer.svg", footer())
-    save("hd-work.svg", header("Selected work", "all repositories", True))
+    save("hd-work.svg", header("Selected work", "starred repositories", True))
     tel = P["phone"].lstrip("+"); T_ = []
     if P.get("linkedin"): T_.append(("linkedin", "LinkedIn", "Connect on LinkedIn", P["linkedin"]))
     if P.get("email"): T_.append(("mail", "Gmail", P["email"], "mailto:" + P["email"]))
@@ -243,11 +255,16 @@ def build():
     trow = ""
     for n, (k, t, v, href) in enumerate(T_):
         save(f"tile-{k}.svg", tile(k, t, v, 1000 / len(T_), 96, n == len(T_) - 1)); trow += f'<a href="{esc(href)}"><img align="top" src="assets/tile-{k}.svg" alt="{t}" width="{99.9 / len(T_):.2f}%"></a>'
-    widths = [600, 400, 400, 600, 500, 500]; rows = ""
-    for i, (p, w) in enumerate(zip(PROJECTS, widths)):
-        repo = next((r for r in repos if norm(r["name"]) == p[0]), None) or next((r for r in repos if p[0] in norm(r["name"])), None)
-        save(f"project-{p[0]}.svg", project(i, p, repo, w, i % 2 == 0)); url = repo["url"] if repo else f"https://github.com/{LOGIN}?tab=repositories"
-        rows += f'<a href="{url}"><img align="top" src="assets/project-{p[0]}.svg" alt="{p[1]}" width="{w/10-.05:.2f}%"></a>' + ("\n" if i % 2 else "")
+    pool = [r for r in s["starred"] if r["owner"]["login"].lower() == LOGIN.lower() and r["name"].lower() != LOGIN.lower()][:6]   # my own repos that I starred, latest star first
+    n = len(pool); pat = [(600, 400), (400, 600), (500, 500)]; widths = []
+    for k in range(0, n - n % 2, 2): widths += list(pat[(k // 2) % 3])
+    if n % 2: widths.append(1000)
+    rows = ""
+    if not pool: save("project-empty.svg", empty_tile()); rows = '<img align="top" src="assets/project-empty.svg" alt="Star a repo to show it here" width="100%">\n'
+    for i, (repo, w) in enumerate(zip(pool, widths)):
+        p = to_project(repo); left = (i % 2 == 0) and w != 1000
+        save(f"project-{i+1}.svg", project(i, p, repo, w, left))
+        rows += f'<a href="{repo["url"]}"><img align="top" src="assets/project-{i+1}.svg" alt="{p[1]}" width="{w/10-.05:.2f}%"></a>' + ("\n" if i % 2 or w == 1000 else "")
     im = lambda n, alt: f'<img align="top" src="assets/{n}" alt="{alt}" width="100%">'
     md = f"""<div align="center">
 <img align="top" src="assets/hero.webp" alt="{P["name"]} — Software Engineering Student, Islamabad PK" width="100%">
