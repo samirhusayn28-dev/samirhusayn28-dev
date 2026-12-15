@@ -265,9 +265,9 @@ def build():
         p = to_project(repo); left = (i % 2 == 0) and w != 1000
         save(f"project-{i+1}.svg", project(i, p, repo, w, left))
         rows += f'<a href="{repo["url"]}"><img align="top" src="assets/project-{i+1}.svg" alt="{p[1]}" width="{w/10-.05:.2f}%"></a>' + ("\n" if i % 2 or w == 1000 else "")
-    im = lambda n, alt: f'<img align="top" src="assets/{n}" alt="{alt}" width="100%">'
+    im = lambda n, alt: f'<a href="https://github.com/{LOGIN}"><img align="top" src="assets/{n}" alt="{alt}" width="100%"></a>'
     md = f"""<div align="center">
-<img align="top" src="assets/hero.webp" alt="{P["name"]} — Software Engineering Student, Islamabad PK" width="100%">
+<a href="https://github.com/{LOGIN}"><img align="top" src="assets/hero.webp" alt="{P["name"]} — Software Engineering Student, Islamabad PK" width="100%"></a>
 {im("specbar.svg", "33.6844 N 73.0479 E — Islamabad, Pakistan")}
 {im("identity.svg", "Developer ID — sudo build it.")}
 <a href="https://github.com/{LOGIN}?tab=repositories"><img align="top" src="assets/hd-work.svg" alt="Selected work" width="100%"></a>
