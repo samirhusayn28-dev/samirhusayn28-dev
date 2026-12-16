@@ -4,25 +4,34 @@
  "followers": 3,
  "following": 1,
  "public_repos": 22,
- "stars": 7,
+ "stars": 8,
  "forks": 0,
  "langs": {
   "TypeScript": 1970181,
-  "JavaScript": 1615179,
+  "JavaScript": 1630153,
+  "C++": 1125278,
   "Python": 832257,
   "Dart": 523863,
-  "CSS": 126743,
-  "HTML": 59845,
-  "C++": 29770,
+  "CSS": 136207,
+  "HTML": 79005,
   "Kotlin": 27043,
   "Shell": 19846,
   "Swift": 16202,
-  "PowerShell": 6647,
+  "PowerShell": 7103,
   "NSIS": 2703,
-  "C": 131,
+  "C": 486,
   "Objective-C": 38
  },
  "repos": [
+  {
+   "name": "Traffic-Route-Simulator",
+   "description": null,
+   "language": "C++",
+   "stargazers_count": 0,
+   "forks_count": 0,
+   "pushed_at": "2026-12-15T20:34:12Z",
+   "html_url": "https://github.com/samirhusayn28-dev/Traffic-Route-Simulator"
+  },
   {
    "name": "Desktop_Pet",
    "description": null,
@@ -31,15 +40,6 @@
    "forks_count": 0,
    "pushed_at": "2026-12-14T19:18:35Z",
    "html_url": "https://github.com/samirhusayn28-dev/Desktop_Pet"
-  },
-  {
-   "name": "Traffic-Route-Simulator",
-   "description": null,
-   "language": "C++",
-   "stargazers_count": 0,
-   "forks_count": 0,
-   "pushed_at": "2026-12-14T18:35:30Z",
-   "html_url": "https://github.com/samirhusayn28-dev/Traffic-Route-Simulator"
   },
   {
    "name": "library-requirements",
@@ -90,7 +90,7 @@
    "name": "Warda-s-Portfolio",
    "description": null,
    "language": "JavaScript",
-   "stargazers_count": 0,
+   "stargazers_count": 1,
    "forks_count": 0,
    "pushed_at": "2026-09-23T19:04:46Z",
    "html_url": "https://github.com/samirhusayn28-dev/Warda-s-Portfolio"
