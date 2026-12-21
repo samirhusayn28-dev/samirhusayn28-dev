@@ -8,12 +8,12 @@
  "forks": 1,
  "langs": {
   "TypeScript": 1970181,
-  "JavaScript": 1630153,
-  "C++": 1125278,
+  "JavaScript": 1631136,
+  "C++": 1125712,
   "Python": 832257,
   "Dart": 523863,
-  "CSS": 136207,
-  "HTML": 79005,
+  "CSS": 134396,
+  "HTML": 67886,
   "Kotlin": 27043,
   "Shell": 19846,
   "Swift": 16202,
@@ -29,7 +29,7 @@
    "language": "C++",
    "stargazers_count": 0,
    "forks_count": 1,
-   "pushed_at": "2026-12-15T20:34:12Z",
+   "pushed_at": "2026-12-20T18:56:14Z",
    "html_url": "https://github.com/samirhusayn28-dev/Traffic-Route-Simulator"
   },
   {
