@@ -4,7 +4,7 @@
  "followers": 3,
  "following": 1,
  "public_repos": 22,
- "stars": 8,
+ "stars": 9,
  "forks": 1,
  "langs": {
   "TypeScript": 1970181,
@@ -27,7 +27,7 @@
    "name": "Traffic-Route-Simulator",
    "description": null,
    "language": "C++",
-   "stargazers_count": 0,
+   "stargazers_count": 1,
    "forks_count": 1,
    "pushed_at": "2026-12-25T09:20:47Z",
    "html_url": "https://github.com/samirhusayn28-dev/Traffic-Route-Simulator"
